@@ -4,6 +4,13 @@ const nextConfig: NextConfig = {
   experimental: {
     authInterrupts: true
   },
+  turbopack: {
+    rules: {
+      '*.css': {
+        loaders: ['@tailwindcss/turbopack']
+      }
+    }
+  },
   images: {
     remotePatterns: [
       {
