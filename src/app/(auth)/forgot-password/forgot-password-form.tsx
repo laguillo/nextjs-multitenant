@@ -1,4 +1,5 @@
 'use client';
+import { forgotPasswordSchema } from '@/schemas/auth';
 
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -19,12 +20,7 @@ import { toast } from 'sonner';
 import { Spinner } from '@/components/ui/spinner';
 import { forgotPassword } from '@/server/users';
 
-const formSchema = z.object({
-  email: z
-    .email('Please enter a valid email address.')
-    .min(1, 'Email is required.')
-    .max(50, 'Email must be at most 50 characters.')
-});
+const formSchema = forgotPasswordSchema;
 
 export function ForgotPasswordForm({
   className,

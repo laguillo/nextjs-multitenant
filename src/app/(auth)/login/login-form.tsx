@@ -1,4 +1,6 @@
 'use client';
+import { loginSchema } from '@/schemas/auth';
+import { safeRedirect } from '@/schemas/common';
 
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -8,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { Spinner } from '@/components/ui/spinner';
 import { authClient } from '@/lib/auth-client';
@@ -23,23 +25,16 @@ import { AlertTriangleIcon } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { PasswordInput } from '@/components/custom/password-input';
 
-const signInSchema = z.object({
-  email: z
-    .email('Please enter a valid email address.')
-    .min(1, 'Email is required.')
-    .max(50, 'Email must be at most 50 characters.'),
-  password: z
-    .string()
-    .min(1, 'Password is required.')
-    .max(100, 'Password must be at most 100 characters.'),
-  rememberMe: z.boolean().optional()
-});
+const signInSchema = loginSchema;
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<'div'>) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  // Set by pages that require login first, e.g. accepting an invitation.
+  const callbackURL = safeRedirect(searchParams.get('callbackURL'));
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setLoading] = useState(false);
 
@@ -87,15 +82,15 @@ export function LoginForm({
         return;
       }
 
+      form.reset();
       if (data.user.role === 'admin') {
-        form.reset();
         toast.success('Welcome back, admin!');
-        router.push('/admin');
       } else {
-        form.reset();
         toast.success('Welcome back!');
-        router.push('/dashboard');
       }
+      router.push(
+        callbackURL ?? (data.user.role === 'admin' ? '/admin' : '/dashboard')
+      );
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Login failed. Please try again.'

@@ -1,4 +1,5 @@
 'use client';
+import { resetPasswordFormSchema } from '@/schemas/auth';
 
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -27,19 +28,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { PasswordInput } from '@/components/custom/password-input';
 import { resetPassword } from '@/server/users';
 
-const formSchema = z
-  .object({
-    password: z
-      .string()
-      .min(8, 'Password must be at least 8 characters.')
-      .max(50, 'Password must be at most 50 characters.')
-      .regex(/[^A-Za-z0-9]/, 'Password must contain at least one special character.'),
-    confirmPassword: z.string()
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: 'Passwords do not match.',
-    path: ['confirmPassword']
-  });
+const formSchema = resetPasswordFormSchema;
 
 export function ResetPasswordForm({
   token,
@@ -129,7 +118,11 @@ export function ResetPasswordForm({
                 )}
               />
               <Field>
-                <Button type='submit' disabled={isSubmitting} className='w-full'>
+                <Button
+                  type='submit'
+                  disabled={isSubmitting}
+                  className='w-full'
+                >
                   {isSubmitting ? <Spinner /> : 'Reset Password'}
                 </Button>
                 <FieldDescription className='text-center'>

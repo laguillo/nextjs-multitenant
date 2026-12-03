@@ -4,15 +4,15 @@ import { nextCookies } from 'better-auth/next-js';
 import { lastLoginMethod, organization } from 'better-auth/plugins';
 import { admin } from 'better-auth/plugins/admin';
 import { createAuthMiddleware, APIError } from 'better-auth/api';
-import { Resend } from 'resend';
 import prisma from '@/lib/prisma';
-import { passwordSchema } from '@/lib/validation';
+import { firstZodMessage, passwordSchema } from '@/schemas/common';
+import { idempotencyKey, sendEmail } from '@/lib/email';
 import OrganizationInvitationEmail from '@/components/emails/organization-invitation';
 import ForgotPasswordEmail from '@/components/emails/reset-password';
 import VerifyEmail from '@/components/emails/verify-email';
 import { member, owner } from './auth-permissions';
 
-const resend = new Resend(process.env.RESEND_API_KEY as string);
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL;
 
 export const auth = betterAuth({
   appName: process.env.NEXT_PUBLIC_APP_NAME ?? 'DOMAIN',
@@ -39,13 +39,13 @@ export const auth = betterAuth({
       const token = apiUrl.searchParams.get('token') ?? '';
       const callbackURL =
         apiUrl.searchParams.get('callbackURL') ?? '/dashboard';
-      const verifyUrl = `${process.env.NEXT_PUBLIC_APP_URL}/verificar-email?token=${token}&callbackURL=${encodeURIComponent(callbackURL)}`;
+      const verifyUrl = `${APP_URL}/verificar-email?token=${token}&callbackURL=${encodeURIComponent(callbackURL)}`;
 
-      await resend.emails.send({
-        from: `${process.env.EMAIL_SENDER_NAME} <${process.env.EMAIL_SENDER_ADDRESS}>`,
+      await sendEmail({
         to: user.email,
         subject: 'Verify your email address',
-        react: VerifyEmail({ username: user.name, verifyUrl })
+        react: VerifyEmail({ username: user.name, verifyUrl }),
+        idempotency: idempotencyKey('verify-email', url)
       });
     },
     sendOnSignUp: true
@@ -56,15 +56,15 @@ export const auth = betterAuth({
     requireEmailVerification: true,
     autoSignIn: true,
     sendResetPassword: async ({ user, url }) => {
-      await resend.emails.send({
-        from: `${process.env.EMAIL_SENDER_NAME} <${process.env.EMAIL_SENDER_ADDRESS}>`,
+      await sendEmail({
         to: user.email,
         subject: 'Restore your password',
         react: ForgotPasswordEmail({
           username: user.name,
           resetUrl: url,
           userEmail: user.email
-        })
+        }),
+        idempotency: idempotencyKey('reset-password', url)
       });
     }
   },
@@ -76,13 +76,13 @@ export const auth = betterAuth({
         ctx.path === '/reset-password' ||
         ctx.path === '/change-password'
       ) {
-        const password =
-          (ctx.body as Record<string, string>).password ??
-          (ctx.body as Record<string, string>).newPassword;
-        const { error } = passwordSchema.safeParse(password);
-        if (error) {
+        const body = (ctx.body ?? {}) as Record<string, unknown>;
+        // reset-password and change-password send `newPassword`.
+        const password = body.newPassword ?? body.password;
+        const result = passwordSchema.safeParse(password);
+        if (!result.success) {
           throw new APIError('BAD_REQUEST', {
-            message: 'Password does not meet the required criteria.'
+            message: firstZodMessage(result.error)
           });
         }
       }
@@ -92,19 +92,19 @@ export const auth = betterAuth({
   plugins: [
     organization({
       sendInvitationEmail: async (data) => {
-        const inviteLink = `${process.env.NEXT_PUBLIC_APP_URL}/api/accept-invitation/${data.id}`;
+        const inviteLink = `${APP_URL}/api/accept-invitation/${data.id}`;
 
-        await resend.emails.send({
-          from: `${process.env.EMAIL_SENDER_NAME} <${process.env.EMAIL_SENDER_ADDRESS}>`,
+        await sendEmail({
           to: data.email,
-          subject: "You've been invited to join our organization",
+          subject: `You've been invited to join ${data.organization.name}`,
           react: OrganizationInvitationEmail({
             email: data.email,
             invitedByUsername: data.inviter.user.name,
             invitedByEmail: data.inviter.user.email,
             teamName: data.organization.name,
             inviteLink
-          })
+          }),
+          idempotency: idempotencyKey('organization-invitation', data.id)
         });
       },
       roles: {

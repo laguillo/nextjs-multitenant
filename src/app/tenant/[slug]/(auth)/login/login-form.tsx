@@ -1,4 +1,5 @@
 'use client';
+import { loginSchema } from '@/schemas/auth';
 
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -23,11 +24,7 @@ import { authClient } from '@/lib/auth-client';
 import { toast } from 'sonner';
 import Link from 'next/link';
 
-const schema = z.object({
-  email: z.email('Please enter a valid email address.'),
-  password: z.string().min(1, 'Password is required.'),
-  rememberMe: z.boolean().optional()
-});
+const schema = loginSchema;
 
 type Values = z.infer<typeof schema>;
 

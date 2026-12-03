@@ -1,4 +1,5 @@
 'use client';
+import { signUpSchema } from '@/schemas/auth';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
@@ -21,34 +22,6 @@ import { Spinner } from '@/components/ui/spinner';
 import { Alert } from '@/components/ui/alert';
 import { AlertTriangleIcon } from 'lucide-react';
 import { PasswordInput } from '@/components/custom/password-input';
-
-const signUpSchema = z
-  .object({
-    name: z
-      .string()
-      .min(2, 'Name is required.')
-      .max(50, 'Name must be at most 50 characters.'),
-    lastName: z
-      .string()
-      .min(2, 'Last name is required.')
-      .max(50, 'Last name must be at most 50 characters.'),
-    email: z
-      .email('Please enter a valid email address.')
-      .min(5, 'Email is too short.')
-      .max(50, 'Email must be at most 50 characters.'),
-    password: z
-      .string()
-      .min(8, 'Password must be at least 8 characters.')
-      .max(100, 'Password must be at most 100 characters.')
-      .regex(/[^A-Za-z0-9]/, 'Password must contain at least one special character.'),
-    repeatPassword: z
-      .string()
-      .min(1, 'Please repeat your password.')
-  })
-  .refine((data) => data.password === data.repeatPassword, {
-    message: 'Passwords do not match.',
-    path: ['repeatPassword']
-  });
 
 export function SignupForm({
   className,

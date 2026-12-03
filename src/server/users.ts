@@ -2,12 +2,22 @@
 
 import { auth } from '@/lib/auth';
 import { headers } from 'next/headers';
+import { firstZodMessage } from '@/schemas/common';
+import {
+  forgotPasswordInputSchema,
+  resetPasswordInputSchema
+} from '@/schemas/auth';
 
 export async function forgotPassword(data: { email: string }) {
+  const parsed = forgotPasswordInputSchema.safeParse(data);
+  if (!parsed.success) {
+    return { success: false, error: firstZodMessage(parsed.error) };
+  }
+
   try {
     const result = await auth.api.requestPasswordReset({
       body: {
-        email: data.email,
+        email: parsed.data.email,
         redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/reset-password`
       }
     });
@@ -25,11 +35,16 @@ export async function resetPassword(data: {
   password: string;
   token?: string;
 }) {
+  const parsed = resetPasswordInputSchema.safeParse(data);
+  if (!parsed.success) {
+    return { success: false, error: firstZodMessage(parsed.error) };
+  }
+
   try {
     const result = await auth.api.resetPassword({
       body: {
-        newPassword: data.password,
-        token: data.token
+        newPassword: parsed.data.password,
+        token: parsed.data.token
       }
     });
     return { success: true, data: result };
