@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "bunx prisma generate && next build",
-    "start": "next start",
+    "start": "bunx prisma migrate deploy && next start",
     "lint": "oxlint",
     "seed": "tsx prisma/seed.ts"
   },
