@@ -39,7 +39,7 @@ export const auth = betterAuth({
       const token = apiUrl.searchParams.get('token') ?? '';
       const callbackURL =
         apiUrl.searchParams.get('callbackURL') ?? '/dashboard';
-      const verifyUrl = `${APP_URL}/verificar-email?token=${token}&callbackURL=${encodeURIComponent(callbackURL)}`;
+      const verifyUrl = `${APP_URL}/verify-email?token=${token}&callbackURL=${encodeURIComponent(callbackURL)}`;
 
       await sendEmail({
         to: user.email,
