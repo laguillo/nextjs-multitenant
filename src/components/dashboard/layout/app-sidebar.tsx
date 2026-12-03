@@ -27,12 +27,16 @@ import {
 const data = {
   navMain: [
     { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
-    { title: 'Organizations', url: '#', icon: Building2 },
-    { title: 'Projects', url: '#', icon: FolderOpen },
-    { title: 'Billing', url: '#', icon: CreditCard }
+    {
+      title: 'Organizations',
+      url: '/dashboard/organizations',
+      icon: Building2
+    },
+    { title: 'Projects', url: '/dashboard/projects', icon: FolderOpen },
+    { title: 'Billing', url: '/dashboard/billing', icon: CreditCard }
   ],
   navSecondary: [
-    { title: 'Settings', url: '#', icon: Settings },
+    { title: 'Settings', url: '/dashboard/settings', icon: Settings },
     { title: 'Get Help', url: '#', icon: HelpCircle }
   ]
 };
