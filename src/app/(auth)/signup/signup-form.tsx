@@ -217,8 +217,8 @@ export function SignupForm({
             />
 
             {/* Create Account Button */}
-            <Button type='submit' disabled={isSubmitting} className='w-full'>
-              {isSubmitting ? <Spinner /> : 'Create Account'}
+            <Button type='submit' disabled={isSubmitting} className='h-12 w-full rounded-xl bg-linear-to-r from-violet-500 to-pink-500 text-white shadow-lg hover:brightness-110'>
+              {isSubmitting ? <Spinner /> : 'Create account'}
             </Button>
           </FieldGroup>
         </form>

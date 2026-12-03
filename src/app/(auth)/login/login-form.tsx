@@ -199,9 +199,9 @@ export function LoginForm({
             <Button
               type='submit'
               disabled={isSubmitting}
-              className='w-full shadow-sm'
+              className='h-12 w-full rounded-xl bg-linear-to-r from-violet-500 to-pink-500 text-white shadow-lg hover:brightness-110'
             >
-              {isSubmitting ? <Spinner /> : 'Sign In'}
+              {isSubmitting ? <Spinner /> : 'Log in'}
             </Button>
           </FieldGroup>
         </form>
