@@ -85,7 +85,7 @@ All auth is handled by [Better Auth](https://www.better-auth.com) at `src/lib/au
 ```bash
 bun dev          # start dev server
 bun build        # production build
-bun lint         # ESLint
+bun lint         # oxlint
 
 bunx prisma migrate dev      # create & apply migration
 bunx prisma migrate deploy   # apply pending migrations

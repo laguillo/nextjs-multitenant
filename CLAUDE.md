@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 bun dev          # start dev server
 bun build        # production build
-bun lint         # ESLint
+bun lint         # oxlint
 bun run start    # serve production build
 ```
 

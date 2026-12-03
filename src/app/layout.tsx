@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { fontSans, fontMono } from '@/lib/fonts';
 import { ThemeProvider } from '@/components/theme-provider';
-import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { Toaster } from '@/components/ui/toast';
 
 export const metadata: Metadata = {
   title: {

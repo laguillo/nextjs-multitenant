@@ -1,4 +1,5 @@
 'use client';
+import { loginSchema } from '@/schemas/auth';
 
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -20,14 +21,10 @@ import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { PasswordInput } from '@/components/custom/password-input';
 import { authClient } from '@/lib/auth-client';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import Link from 'next/link';
 
-const schema = z.object({
-  email: z.email('Please enter a valid email address.'),
-  password: z.string().min(1, 'Password is required.'),
-  rememberMe: z.boolean().optional()
-});
+const schema = loginSchema;
 
 type Values = z.infer<typeof schema>;
 
@@ -76,7 +73,7 @@ export default function TenantLoginForm({
       }
 
       form.reset();
-      toast.success('Welcome!');
+      toast.add({ title: 'Welcome!', type: 'success' });
 
       const from = searchParams.get('from') ?? '/';
       router.push(from);

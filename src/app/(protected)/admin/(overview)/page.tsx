@@ -60,7 +60,9 @@ export default async function AdminDashboardPage() {
           </CardHeader>
           <CardContent>
             <p className='text-2xl font-bold'>{adminCount}</p>
-            <p className='text-muted-foreground text-xs'>Platform administrators</p>
+            <p className='text-muted-foreground text-xs'>
+              Platform administrators
+            </p>
           </CardContent>
         </Card>
       </div>

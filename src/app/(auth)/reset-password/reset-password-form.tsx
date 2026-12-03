@@ -1,4 +1,5 @@
 'use client';
+import { resetPasswordFormSchema } from '@/schemas/auth';
 
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -22,24 +23,12 @@ import {
 } from '@/components/ui/field';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { Spinner } from '@/components/ui/spinner';
 import { PasswordInput } from '@/components/custom/password-input';
 import { resetPassword } from '@/server/users';
 
-const formSchema = z
-  .object({
-    password: z
-      .string()
-      .min(8, 'Password must be at least 8 characters.')
-      .max(50, 'Password must be at most 50 characters.')
-      .regex(/[^A-Za-z0-9]/, 'Password must contain at least one special character.'),
-    confirmPassword: z.string()
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: 'Passwords do not match.',
-    path: ['confirmPassword']
-  });
+const formSchema = resetPasswordFormSchema;
 
 export function ResetPasswordForm({
   token,
@@ -63,18 +52,23 @@ export function ResetPasswordForm({
       const result = await resetPassword({ password: data.password, token });
 
       if (result.success) {
-        toast.success('Password reset successfully. You can now log in.');
+        toast.add({
+          title: 'Password reset successfully. You can now log in.',
+          type: 'success'
+        });
         router.push('/login');
       } else {
         throw new Error(result.error);
       }
     } catch (error) {
       console.error('Reset password failed:', error);
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : 'Reset password failed. Please try again.'
-      );
+      toast.add({
+        title:
+          error instanceof Error
+            ? error.message
+            : 'Reset password failed. Please try again.',
+        type: 'error'
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -129,7 +123,11 @@ export function ResetPasswordForm({
                 )}
               />
               <Field>
-                <Button type='submit' disabled={isSubmitting} className='w-full'>
+                <Button
+                  type='submit'
+                  disabled={isSubmitting}
+                  className='w-full'
+                >
                   {isSubmitting ? <Spinner /> : 'Reset Password'}
                 </Button>
                 <FieldDescription className='text-center'>

@@ -1,4 +1,6 @@
 'use client';
+import { loginSchema } from '@/schemas/auth';
+import { safeRedirect } from '@/schemas/common';
 
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -8,8 +10,8 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { toast } from '@/components/ui/toast';
 import { Spinner } from '@/components/ui/spinner';
 import { authClient } from '@/lib/auth-client';
 import {
@@ -23,23 +25,16 @@ import { AlertTriangleIcon } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { PasswordInput } from '@/components/custom/password-input';
 
-const signInSchema = z.object({
-  email: z
-    .email('Please enter a valid email address.')
-    .min(1, 'Email is required.')
-    .max(50, 'Email must be at most 50 characters.'),
-  password: z
-    .string()
-    .min(1, 'Password is required.')
-    .max(100, 'Password must be at most 100 characters.'),
-  rememberMe: z.boolean().optional()
-});
+const signInSchema = loginSchema;
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<'div'>) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  // Set by pages that require login first, e.g. accepting an invitation.
+  const callbackURL = safeRedirect(searchParams.get('callbackURL'));
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setLoading] = useState(false);
 
@@ -62,11 +57,13 @@ export function LoginForm({
       });
     } catch (error) {
       console.error('Google sign-in failed:', error);
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : 'Google sign-in failed. Please try again.'
-      );
+      toast.add({
+        title:
+          error instanceof Error
+            ? error.message
+            : 'Google sign-in failed. Please try again.',
+        type: 'error'
+      });
     }
   };
 
@@ -87,15 +84,15 @@ export function LoginForm({
         return;
       }
 
+      form.reset();
       if (data.user.role === 'admin') {
-        form.reset();
-        toast.success('Welcome back, admin!');
-        router.push('/admin');
+        toast.add({ title: 'Welcome back, admin!', type: 'success' });
       } else {
-        form.reset();
-        toast.success('Welcome back!');
-        router.push('/dashboard');
+        toast.add({ title: 'Welcome back!', type: 'success' });
       }
+      router.push(
+        callbackURL ?? (data.user.role === 'admin' ? '/admin' : '/dashboard')
+      );
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Login failed. Please try again.'
@@ -202,9 +199,9 @@ export function LoginForm({
             <Button
               type='submit'
               disabled={isSubmitting}
-              className='w-full shadow-sm'
+              className='h-12 w-full rounded-xl bg-linear-to-r from-violet-500 to-pink-500 text-white shadow-lg hover:brightness-110'
             >
-              {isSubmitting ? <Spinner /> : 'Sign In'}
+              {isSubmitting ? <Spinner /> : 'Log in'}
             </Button>
           </FieldGroup>
         </form>
