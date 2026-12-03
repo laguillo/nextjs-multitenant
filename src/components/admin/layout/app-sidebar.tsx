@@ -29,12 +29,12 @@ import { userType } from '@/types/user';
 const data = {
   navMain: [
     { title: 'Overview', url: '/admin', icon: LayoutDashboard },
-    { title: 'Users', url: '#', icon: Users },
-    { title: 'Organizations', url: '#', icon: Building2 },
-    { title: 'Subscriptions', url: '#', icon: CreditCard }
+    { title: 'Users', url: '/admin/users', icon: Users },
+    { title: 'Organizations', url: '/admin/organizations', icon: Building2 },
+    { title: 'Subscriptions', url: '/admin/subscriptions', icon: CreditCard }
   ],
   navSecondary: [
-    { title: 'Analytics', url: '#', icon: BarChart },
+    { title: 'Analytics', url: '/admin/analytics', icon: BarChart },
     { title: 'Settings', url: '#', icon: Settings }
   ]
 };
