@@ -25,6 +25,13 @@
       "source": "better-auth/skills",
       "sourceType": "github"
     },
+    "migrate-radix-to-base": {
+      "commit": "785028269797bb650d76465df23536869651bf3b",
+      "computedHash": "7644de21e9aa533904def58c30f809ae6574c3cabc6396ab8b03dee751e8ffbe",
+      "skillPath": "skills/migrate-radix-to-base/SKILL.md",
+      "source": "shadcn-ui/ui",
+      "sourceType": "github"
+    },
     "organization-best-practices": {
       "commit": "20c9e88a5c007461a703f1c213572b073196113e",
       "computedHash": "e5b1238c3b62c789918fe397ed52787742e50944343de33f459629f29b0fe922",
@@ -37,6 +44,13 @@
       "computedHash": "5cba4361d5b03b5c41e265d046eb6f2985fc5fa233280edb5ddefdc24ce500e6",
       "skillPath": "skills/resend/SKILL.md",
       "source": "resend/resend-skills",
+      "sourceType": "github"
+    },
+    "shadcn": {
+      "commit": "785028269797bb650d76465df23536869651bf3b",
+      "computedHash": "4dee4ec2edcaf15a52f1a9288e35695376dfebc601a942277a96fa4eb40f1ef9",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "source": "shadcn-ui/ui",
       "sourceType": "github"
     },
     "two-factor-authentication-best-practices": {
