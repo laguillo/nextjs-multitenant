@@ -21,7 +21,7 @@ import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { PasswordInput } from '@/components/custom/password-input';
 import { authClient } from '@/lib/auth-client';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import Link from 'next/link';
 
 const schema = loginSchema;
@@ -73,7 +73,7 @@ export default function TenantLoginForm({
       }
 
       form.reset();
-      toast.success('Welcome!');
+      toast.add({ title: 'Welcome!', type: 'success' });
 
       const from = searchParams.get('from') ?? '/';
       router.push(from);

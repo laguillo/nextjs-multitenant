@@ -15,7 +15,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { useState } from 'react';
 import { authClient } from '@/lib/auth-client';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Spinner } from '@/components/ui/spinner';
@@ -60,7 +60,10 @@ export function SignupForm({
         return;
       }
 
-      toast.success('Account created. Check your email to verify it.');
+      toast.add({
+        title: 'Account created. Check your email to verify it.',
+        type: 'success'
+      });
       form.reset();
       router.push('/login');
     } catch (error) {

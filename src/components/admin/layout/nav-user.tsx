@@ -27,7 +27,7 @@ import {
 import { userType } from '@/types/user';
 import { authClient } from '@/lib/auth-client';
 import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 
 export function NavUser({ user }: { user: userType }) {
   const router = useRouter();
@@ -36,9 +36,10 @@ export function NavUser({ user }: { user: userType }) {
   const handleLogout = async () => {
     const { error } = await authClient.signOut();
     if (error) {
-      toast.error(
-        error.message ?? 'An unexpected error occurred during logout.'
-      );
+      toast.add({
+        title: error.message ?? 'An unexpected error occurred during logout.',
+        type: 'error'
+      });
     } else {
       router.push('/login');
     }

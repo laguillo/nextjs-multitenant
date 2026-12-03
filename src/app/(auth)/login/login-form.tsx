@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { Spinner } from '@/components/ui/spinner';
 import { authClient } from '@/lib/auth-client';
 import {
@@ -57,11 +57,13 @@ export function LoginForm({
       });
     } catch (error) {
       console.error('Google sign-in failed:', error);
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : 'Google sign-in failed. Please try again.'
-      );
+      toast.add({
+        title:
+          error instanceof Error
+            ? error.message
+            : 'Google sign-in failed. Please try again.',
+        type: 'error'
+      });
     }
   };
 
@@ -84,9 +86,9 @@ export function LoginForm({
 
       form.reset();
       if (data.user.role === 'admin') {
-        toast.success('Welcome back, admin!');
+        toast.add({ title: 'Welcome back, admin!', type: 'success' });
       } else {
-        toast.success('Welcome back!');
+        toast.add({ title: 'Welcome back!', type: 'success' });
       }
       router.push(
         callbackURL ?? (data.user.role === 'admin' ? '/admin' : '/dashboard')

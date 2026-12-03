@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/field';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { Spinner } from '@/components/ui/spinner';
 import { PasswordInput } from '@/components/custom/password-input';
 import { resetPassword } from '@/server/users';
@@ -52,18 +52,23 @@ export function ResetPasswordForm({
       const result = await resetPassword({ password: data.password, token });
 
       if (result.success) {
-        toast.success('Password reset successfully. You can now log in.');
+        toast.add({
+          title: 'Password reset successfully. You can now log in.',
+          type: 'success'
+        });
         router.push('/login');
       } else {
         throw new Error(result.error);
       }
     } catch (error) {
       console.error('Reset password failed:', error);
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : 'Reset password failed. Please try again.'
-      );
+      toast.add({
+        title:
+          error instanceof Error
+            ? error.message
+            : 'Reset password failed. Please try again.',
+        type: 'error'
+      });
     } finally {
       setIsSubmitting(false);
     }

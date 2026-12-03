@@ -16,7 +16,7 @@ import {
 import { Input } from '@/components/ui/input';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { Spinner } from '@/components/ui/spinner';
 import { forgotPassword } from '@/server/users';
 
@@ -42,18 +42,23 @@ export function ForgotPasswordForm({
       const result = await forgotPassword(data);
 
       if (result.success) {
-        toast.success('Password reset link sent to your email.');
+        toast.add({
+          title: 'Password reset link sent to your email.',
+          type: 'success'
+        });
         router.push('/login');
       } else {
         throw new Error(result.error);
       }
     } catch (error) {
       console.error(`Forgot password failed:`, error);
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : 'Forgot password failed. Please try again.'
-      );
+      toast.add({
+        title:
+          error instanceof Error
+            ? error.message
+            : 'Forgot password failed. Please try again.',
+        type: 'error'
+      });
     } finally {
       setIsSubmitting(false);
     }
