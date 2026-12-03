@@ -1,387 +1,103 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { LandingNav } from '@/components/landing/nav';
-import { CopyCommand } from '@/components/landing/copy-command';
 import { LandingFAQ } from '@/components/landing/faq';
-import {
-  CheckIcon,
-  ChevronDown,
-  FileIcon,
-  FolderIcon,
-  LayoutDashboard,
-  SettingsIcon,
-  ShieldCheckIcon,
-  StarIcon,
-  UsersIcon
-} from 'lucide-react';
+import { CheckIcon, ShieldCheckIcon, StarIcon } from 'lucide-react';
 import { GithubIcon } from '@/components/shared/icons';
 
-/* ─── App window mock (hero) ─── */
-function AppMock() {
-  return (
-    <div className='relative mx-auto mt-14 max-w-5xl px-6'>
-      {/* glow */}
-      <div className='absolute -inset-px -z-10 rounded-2xl bg-[radial-gradient(60%_80%_at_50%_0%,hsl(var(--foreground)/0.06),transparent_70%)]' />
-      <div className='border-border bg-card rounded-4 overflow-hidden border shadow-xl'>
-        {/* browser chrome */}
-        <div className='border-border bg-muted/40 flex h-10 items-center gap-2 border-b px-4'>
-          <div className='flex gap-2'>
-            <i className='border-border size-3 rounded-full border bg-transparent' />
-            <i className='border-border size-3 rounded-full border bg-transparent' />
-            <i className='border-border size-3 rounded-full border bg-transparent' />
-          </div>
-          <div className='border-border bg-background text-muted-foreground mx-auto flex h-6 items-center gap-1.5 rounded-full border px-3 font-mono text-[0.72rem]'>
-            <svg
-              viewBox='0 0 24 24'
-              width='11'
-              height='11'
-              fill='none'
-              stroke='currentColor'
-              strokeWidth='2'
-              strokeLinecap='round'
-            >
-              <rect x='3' y='11' width='18' height='11' rx='2' />
-              <path d='M7 11V7a5 5 0 0 1 10 0v4' />
-            </svg>
-            tenant/acme/dashboard
-          </div>
-        </div>
-        {/* app grid */}
-        <div className='grid min-h-95 grid-cols-[208px_1fr] max-sm:grid-cols-1'>
-          {/* sidebar */}
-          <aside className='border-border bg-muted/25 hidden border-r p-4 sm:flex sm:flex-col sm:gap-1'>
-            <div className='mb-2 flex items-center gap-[0.55rem] px-2 py-[0.45rem]'>
-              <span className='bg-primary text-primary-foreground grid size-6 place-items-center rounded-[7px] text-[0.7rem] font-semibold'>
-                A
-              </span>
-              <b className='text-[0.82rem] font-[550]'>Acme Corp.</b>
-              <ChevronDown className='text-muted-foreground ml-auto size-3' />
-            </div>
-            {[
-              {
-                label: 'Dashboard',
-                active: true,
-                icon: <LayoutDashboard className='size-4' />
-              },
-              {
-                label: 'Members',
-                active: false,
-                icon: <UsersIcon className='size-4' />
-              },
-              {
-                label: 'Settings',
-                active: false,
-                icon: <SettingsIcon className='size-4' />
-              }
-            ].map((item) => (
-              <div
-                key={item.label}
-                className={`flex items-center gap-[0.6rem] rounded-[7px] px-[0.55rem] py-2 text-[0.8rem] font-[450] ${
-                  item.active
-                    ? 'bg-background text-foreground font-medium shadow-sm'
-                    : 'text-muted-foreground'
-                }`}
-              >
-                {item.icon}
-                {item.label}
-              </div>
-            ))}
-            <div className='mt-auto flex items-center gap-2 px-[0.55rem] py-2'>
-              <span className='bg-muted text-muted-foreground grid size-5 place-items-center rounded-full text-[0.6rem] font-semibold'>
-                JL
-              </span>
-              <span className='text-muted-foreground truncate text-[0.8rem]'>
-                jane@acme.co
-              </span>
-            </div>
-          </aside>
-          {/* main */}
-          <main className='p-5'>
-            <div className='mb-4 flex items-center justify-between'>
-              <h3 className='text-[1.05rem] font-semibold tracking-[-0.02em]'>
-                Members
-              </h3>
-              <span className='border-border text-muted-foreground inline-flex h-8 cursor-default items-center rounded-[calc(var(--radius)-2px)] border px-3 text-[0.78rem]'>
-                + Invite member
-              </span>
-            </div>
-            {/* stat row */}
-            <div className='mb-4 grid grid-cols-3 gap-3 max-sm:grid-cols-2'>
-              {[
-                { label: 'Members', value: '12', delta: '+2' },
-                { label: 'Pending', value: '3', delta: null },
-                { label: 'Tenants', value: '47', delta: '+5' }
-              ].map((s) => (
-                <div
-                  key={s.label}
-                  className='border-border bg-background rounded-2.5 border p-3'
-                >
-                  <div className='text-muted-foreground text-[0.7rem] tracking-[0.04em] uppercase'>
-                    {s.label}
-                  </div>
-                  <div className='mt-1 text-[1.35rem] font-semibold tracking-[-0.03em]'>
-                    {s.value}
-                    {s.delta && (
-                      <small className='ml-1 text-[0.7rem] font-medium text-green-500'>
-                        {s.delta}
-                      </small>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-            {/* member table */}
-            <div className='border-border bg-background rounded-2.5 overflow-hidden border'>
-              <div className='text-muted-foreground border-border bg-muted/40 grid grid-cols-[1fr_90px_70px] items-center border-b px-4 py-2.5 text-[0.68rem] tracking-[0.04em] uppercase'>
-                <span>Member</span>
-                <span>Role</span>
-                <span>Status</span>
-              </div>
-              {[
-                { initials: 'AC', name: 'Alex Chen', role: 'Owner' },
-                { initials: 'SJ', name: 'Sarah Jenkins', role: 'Member' },
-                {
-                  initials: 'MR',
-                  name: 'Marco Rossi',
-                  role: 'Member',
-                  pending: true
-                }
-              ].map((u) => (
-                <div
-                  key={u.name}
-                  className='border-border grid grid-cols-[1fr_90px_70px] items-center border-t px-4 py-2.5 text-[0.78rem]'
-                >
-                  <span className='flex items-center gap-2'>
-                    <span className='bg-muted text-muted-foreground grid size-5 place-items-center rounded-full text-[0.62rem] font-semibold'>
-                      {u.initials}
-                    </span>
-                    <span className='font-[450]'>{u.name}</span>
-                  </span>
-                  <span className='text-muted-foreground'>{u.role}</span>
-                  {'pending' in u && u.pending ? (
-                    <span className='border-border inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.66rem] font-medium text-yellow-700 dark:text-yellow-400'>
-                      <i className='inline-block size-1.25 rounded-full bg-yellow-500' />
-                      Invited
-                    </span>
-                  ) : (
-                    <span className='border-border inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.66rem] font-medium text-green-700 dark:text-green-400'>
-                      <i className='inline-block size-1.25 rounded-full bg-green-500' />
-                      Active
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
-          </main>
-        </div>
-      </div>
-    </div>
-  );
-}
+const DEPLOY_URL =
+  'https://railway.com/deploy/IYCWZw?referralCode=HKQvZr&utm_medium=integration&utm_source=template&utm_campaign=generic';
+const REPO_URL =
+  'https://github.com/laguillo/nextjs-better-auth-prisma-template';
 
-/* ─── Code window (what's inside section) ─── */
-function CodeWindow() {
-  return (
-    <div className='border-border bg-card rounded-4 overflow-hidden border shadow-lg'>
-      <div className='border-border bg-muted/40 flex h-10 items-center gap-2 border-b px-4'>
-        <div className='flex gap-2'>
-          <i className='border-border size-3 rounded-full border' />
-          <i className='border-border size-3 rounded-full border' />
-          <i className='border-border size-3 rounded-full border' />
-        </div>
-        <span className='border-border bg-background text-muted-foreground mx-auto flex h-6 items-center rounded-full border px-3 font-mono text-[0.7rem]'>
-          auth.ts
-        </span>
-      </div>
-      <div className='grid min-h-85 grid-cols-[170px_1fr] max-sm:grid-cols-1'>
-        {/* file tree */}
-        <div className='border-border bg-muted/25 hidden border-r p-4 font-mono text-[0.74rem] sm:block'>
-          {[
-            {
-              indent: false,
-              label: 'app',
-              icon: <FolderIcon />,
-              type: 'folder'
-            },
-            { indent: true, label: '(auth)', icon: null, type: 'text' },
-            { indent: true, label: 'tenant/[slug]', icon: null, type: 'text' },
-            {
-              indent: false,
-              label: 'lib',
-              icon: <FolderIcon />,
-              type: 'folder'
-            },
-            {
-              indent: true,
-              label: 'auth.ts',
-              icon: <FileIcon />,
-              type: 'file',
-              selected: true
-            },
-            { indent: true, label: 'prisma.ts', icon: null, type: 'text' },
-            {
-              indent: false,
-              label: 'prisma',
-              icon: <FolderIcon />,
-              type: 'folder'
-            },
-            { indent: true, label: 'schema.prisma', icon: null, type: 'text' },
-            { indent: false, label: '.env', icon: <FileIcon />, type: 'file' }
-          ].map((row, i) => (
-            <div
-              key={i}
-              className={`rounded-1.25 flex items-center gap-[0.4rem] px-1 py-[0.2rem] whitespace-nowrap ${
-                row.indent ? 'pl-4' : ''
-              } ${
-                row.selected
-                  ? 'bg-background text-foreground shadow-sm'
-                  : row.icon
-                    ? 'text-foreground'
-                    : 'text-muted-foreground'
-              }`}
-            >
-              {row.icon && <span className='flex-none'>{row.icon}</span>}
-              {row.label}
-            </div>
-          ))}
-        </div>
-        {/* code */}
-        <div className='overflow-auto p-4 font-mono text-[0.78rem] leading-[1.7]'>
-          {[
-            [
-              <span key='k' className='text-[#c026d3] dark:text-[#e879f9]'>
-                import
-              </span>,
-              ' { betterAuth } ',
-              <span key='k2' className='text-[#c026d3] dark:text-[#e879f9]'>
-                from
-              </span>,
-              ' ',
-              <span key='s' className='text-[#16a34a] dark:text-[#4ade80]'>
-                &quot;better-auth&quot;
-              </span>,
-              ';'
-            ],
-            [
-              <span key='k' className='text-[#c026d3] dark:text-[#e879f9]'>
-                import
-              </span>,
-              ' { organization } ',
-              <span key='k2' className='text-[#c026d3] dark:text-[#e879f9]'>
-                from
-              </span>,
-              ' ',
-              <span key='s' className='text-[#16a34a] dark:text-[#4ade80]'>
-                &quot;better-auth/plugins&quot;
-              </span>,
-              ';'
-            ],
-            [' '],
-            [
-              <span key='k' className='text-[#c026d3] dark:text-[#e879f9]'>
-                export
-              </span>,
-              ' ',
-              <span key='k2' className='text-[#c026d3] dark:text-[#e879f9]'>
-                const
-              </span>,
-              ' ',
-              <span key='fn' className='text-[#2563eb] dark:text-[#60a5fa]'>
-                auth
-              </span>,
-              ' = ',
-              <span key='fn2' className='text-[#2563eb] dark:text-[#60a5fa]'>
-                betterAuth
-              </span>,
-              '({'
-            ],
-            [
-              '  database: ',
-              <span key='fn' className='text-[#2563eb] dark:text-[#60a5fa]'>
-                prismaAdapter
-              </span>,
-              '(prisma),'
-            ],
-            ['  plugins: ['],
-            [
-              '    ',
-              <span key='fn' className='text-[#2563eb] dark:text-[#60a5fa]'>
-                organization
-              </span>,
-              '({'
-            ],
-            [
-              '      sendInvitationEmail: ',
-              <span key='k' className='text-[#c026d3] dark:text-[#e879f9]'>
-                async
-              </span>,
-              ' (data) => {'
-            ],
-            [
-              '        ',
-              <span key='cm' className='text-muted-foreground'>
-                // send invite email
-              </span>
-            ],
-            ['      }'],
-            ['    }),'],
-            ['  ],'],
-            ['});'],
-            [' '],
-            [
-              <span key='cm' className='text-muted-foreground'>
-                // → tenant isolation, RBAC and invites ready
-              </span>
-            ]
-          ].map((line, i) => (
-            <div key={i} className='flex gap-5'>
-              <span className='text-muted-foreground/60 w-5 flex-none text-right select-none'>
-                {i + 1}
-              </span>
-              <span>{line}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
+const STACK = [
+  'Next.js',
+  'React 19',
+  'Better Auth',
+  'Prisma',
+  'PostgreSQL',
+  'Tailwind CSS',
+  'shadcn/ui',
+  'Resend'
+];
 
-/* ─── Main page ─── */
+const FEATURES = [
+  {
+    title: 'Tenant isolation',
+    body: (
+      <>
+        Each organization lives at{' '}
+        <code className='font-mono'>/tenant/[slug]</code> or on its own
+        subdomain, with separate data and access.
+      </>
+    ),
+    icon: (
+      <span aria-hidden className='text-lg'>
+        ▦
+      </span>
+    )
+  },
+  {
+    title: 'Auth & invitations',
+    body: 'Sign-up, login, password recovery, and transactional emails with Resend, ready to use.',
+    icon: (
+      <span aria-hidden className='text-lg'>
+        ✉
+      </span>
+    )
+  },
+  {
+    title: 'Roles & permissions',
+    body: 'Owner and member roles with access control defined in Better Auth. Server actions validate every input with Zod.',
+    icon: <ShieldCheckIcon className='size-5' />
+  }
+];
+
+const STEPS = [
+  {
+    n: '01',
+    title: 'Clone the template',
+    body: 'Download it from Tailway and open it in your editor with Bun.'
+  },
+  {
+    n: '02',
+    title: 'Configure your environment',
+    body: 'Completa las variables de .env: base de datos, Better Auth y Resend.'
+  },
+  {
+    n: '03',
+    title: 'Despliega',
+    body: 'Run the Prisma migrations and publish. Your first organization is ready in minutes.'
+  }
+];
+
 export default function Home() {
   return (
-    <div className='flex min-h-screen flex-col'>
+    <div className='bg-background text-foreground min-h-screen'>
       <LandingNav />
 
       {/* ── Hero ── */}
-      <section className='relative overflow-hidden pt-22 pb-6'>
-        <div className='landing-grid-bg' />
-        <div className='relative z-10 mx-auto max-w-4xl px-6 text-center'>
-          {/* Badge */}
-          <span className='border-border bg-muted/50 text-muted-foreground inline-flex h-[1.6rem] items-center gap-[0.45rem] rounded-full border px-[0.7rem] text-[0.75rem] font-medium'>
-            <span className='size-2 rounded-full bg-green-500 shadow-[0_0_0_3px_#22c55e22]' />
+      <section className='relative overflow-hidden px-6 pt-24 pb-18 text-center'>
+        <div className='mx-auto max-w-4xl'>
+          <span className='border-border bg-muted/50 text-muted-foreground inline-flex h-6.5 items-center gap-2 rounded-full border px-3 text-xs font-medium'>
+            <span className='size-2 rounded-full bg-green-500' />
             Production-ready · Open source
           </span>
 
-          <h1 className='mt-5 text-[clamp(2.6rem,6.4vw,4.4rem)] leading-[1.02] font-semibold tracking-[-0.04em] text-balance'>
-            Multi-tenant SaaS,
+          <h1 className='mt-6 text-[clamp(2.6rem,6.4vw,4.4rem)] leading-[1.02] font-semibold tracking-[-0.04em] text-balance'>
+            Multi-tenant SaaS in Next.js,
             <br />
             <span className='text-muted-foreground'>ready to ship.</span>
           </h1>
 
-          <p className='text-muted-foreground mx-auto mt-5 max-w-xl text-[1.075rem] text-pretty'>
-            A Next.js starter with multi-tenancy built in. Each organization
-            gets its own isolated space, member invitations, and role-based
-            access — all wired up with Better&nbsp;Auth, Prisma, and shadcn/ui.
+          <p className='text-muted-foreground mx-auto mt-6 max-w-xl text-[1.075rem] leading-relaxed text-pretty'>
+            A starter template with multi-tenancy built in: each organization
+            gets its own isolated space, member invitations, and roles. All
+            wired up with Better&nbsp;Auth, Prisma, and shadcn/ui.
           </p>
 
-          {/* CTA row */}
-          <div className='mt-7 flex flex-wrap justify-center gap-[0.7rem]'>
-            <a
-              href='https://railway.com/deploy/IYCWZw?referralCode=HKQvZr&utm_medium=integration&utm_source=template&utm_campaign=generic'
-              target='_blank'
-              rel='noopener noreferrer'
-            >
+          <div className='mt-8 flex flex-wrap items-center justify-center gap-3'>
+            <a href={DEPLOY_URL} target='_blank' rel='noopener noreferrer'>
               <Image
                 src='https://railway.com/button.svg'
                 alt='Deploy on Railway'
@@ -390,519 +106,236 @@ export default function Home() {
               />
             </a>
             <a
-              href='https://github.com/laguillo/nextjs-better-auth-prisma-template'
+              href={REPO_URL}
               target='_blank'
               rel='noopener noreferrer'
-              className='border-border bg-background hover:bg-muted inline-flex h-11 items-center gap-2 rounded-lg border px-[1.4rem] text-[0.95rem] font-medium transition-colors'
+              className='border-border bg-background hover:bg-muted inline-flex h-11 items-center gap-2 rounded-lg border px-6 text-[0.95rem] font-medium transition-colors'
             >
               <GithubIcon />
-              Star on GitHub
+              View on GitHub
             </a>
           </div>
 
-          <CopyCommand />
-        </div>
-
-        <AppMock />
-      </section>
-
-      {/* ── Logo cloud ── */}
-      <section id='stack' className='py-10'>
-        <div className='mx-auto max-w-6xl px-6'>
-          <p className='text-muted-foreground mb-5 text-center text-[0.78rem] font-[450]'>
-            A modern, type-safe stack — wired together and ready to extend
+          <p className='text-muted-foreground mt-5 font-mono text-xs tracking-wide'>
+            Next.js 16 · Better Auth · Prisma 7 · Tailwind v4
           </p>
-          <div className='flex flex-wrap items-center justify-center gap-x-10 gap-y-4'>
-            {[
-              { name: 'Next.js', src: '/next-js-logo.svg', mono: true },
-              { name: 'Prisma', src: '/prisma-logo.svg', mono: true },
-              {
-                name: 'Better Auth',
-                src: '/better-auth-logo.svg',
-                mono: true
-              },
-              { name: 'shadcn/ui', src: '/shadcn-ui-logo.svg', mono: true },
-              { name: 'Tailwind', src: '/tailwind-logo.svg', mono: true },
-              { name: 'PostgreSQL', src: '/postgresql-logo.svg', mono: false },
-              { name: 'TypeScript', src: '/typescript-logo.svg', mono: false }
-            ].map((tech) => (
-              <span
-                key={tech.name}
-                className='text-muted-foreground hover:text-foreground flex items-center gap-[0.55rem] text-[0.98rem] font-[550] tracking-[-0.02em] opacity-85 transition-all hover:opacity-100'
-              >
-                <span className='grid size-5 place-items-center'>
-                  <Image
-                    src={tech.src}
-                    alt={tech.name}
-                    width={20}
-                    height={20}
-                    className={`size-5 object-contain ${tech.mono ? 'dark:invert' : ''}`}
-                  />
-                </span>
-                {tech.name}
+
+          {/* Vista previa del panel */}
+          <div className='border-border bg-card mx-auto mt-14 max-w-4xl overflow-hidden rounded-2xl border text-left shadow-xl'>
+            <div className='border-border bg-muted/40 flex h-10 items-center gap-2 border-b px-4'>
+              <span className='border-border size-3 rounded-full border' />
+              <span className='border-border size-3 rounded-full border' />
+              <span className='border-border size-3 rounded-full border' />
+              <span className='text-muted-foreground mx-auto font-mono text-xs'>
+                acme.yourapp.dev/dashboard
               </span>
-            ))}
+            </div>
+            <div className='grid grid-cols-[200px_1fr] max-sm:grid-cols-1'>
+              <aside className='border-border bg-muted/25 hidden flex-col gap-1.5 border-r p-4 text-sm sm:flex'>
+                <b className='mb-2 font-semibold'>Acme Corp.</b>
+                <span className='bg-background rounded-lg px-2.5 py-1.5 font-semibold shadow-sm'>
+                  Panel
+                </span>
+                <span className='text-muted-foreground px-2.5 py-1.5'>
+                  Miembros
+                </span>
+                <span className='text-muted-foreground px-2.5 py-1.5'>
+                  Ajustes
+                </span>
+              </aside>
+              <main className='p-5'>
+                <h3 className='mb-4 text-base font-semibold'>Members</h3>
+                <div className='mb-4 grid grid-cols-3 gap-3 max-sm:grid-cols-2'>
+                  {[
+                    { label: 'Members', value: '12' },
+                    { label: 'Pending', value: '3' },
+                    { label: 'Tenants', value: '47' }
+                  ].map((s) => (
+                    <div
+                      key={s.label}
+                      className='border-border bg-background rounded-xl border p-3.5'
+                    >
+                      <div className='text-muted-foreground text-[0.7rem] tracking-wider uppercase'>
+                        {s.label}
+                      </div>
+                      <div className='mt-1 text-xl font-bold'>{s.value}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className='border-border overflow-hidden rounded-xl border text-sm'>
+                  {[
+                    { name: 'Alex Chen', role: 'Owner', status: 'Active' },
+                    { name: 'Sarah Jenkins', role: 'Member', status: 'Active' },
+                    { name: 'Marco Rossi', role: 'Member', status: 'Pending' }
+                  ].map((u, i) => (
+                    <div
+                      key={u.name}
+                      className={`grid grid-cols-[1fr_100px_90px] px-4 py-3 ${i > 0 ? 'border-border border-t' : ''}`}
+                    >
+                      <span>{u.name}</span>
+                      <span>{u.role}</span>
+                      <span
+                        className={
+                          u.status === 'Active'
+                            ? 'text-green-600'
+                            : 'text-muted-foreground'
+                        }
+                      >
+                        {u.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </main>
+            </div>
           </div>
         </div>
       </section>
 
-      <div className='border-border bg-border mx-auto h-px w-full max-w-6xl' />
+      {/* ── Stack ── */}
+      <section
+        id='stack'
+        className='border-border bg-background border-y py-10'
+      >
+        <div className='mx-auto flex max-w-280 flex-wrap items-center justify-center gap-x-9 gap-y-4 px-6'>
+          {STACK.map((s) => (
+            <span
+              key={s}
+              className='text-muted-foreground text-[0.95rem] font-semibold'
+            >
+              {s}
+            </span>
+          ))}
+        </div>
+      </section>
 
       {/* ── Features ── */}
-      <section id='features' className='py-21'>
-        <div className='mx-auto max-w-6xl px-6'>
-          <div>
-            <span className='text-muted-foreground font-mono text-[0.72rem] tracking-[0.12em] uppercase'>
-              // what&apos;s inside
-            </span>
-            <h2 className='mt-[0.6rem] text-[clamp(1.8rem,3.6vw,2.5rem)] font-semibold tracking-[-0.035em] text-balance'>
-              Multi-tenancy done right.
-            </h2>
-            <p className='text-muted-foreground mt-[0.9rem] max-w-xl text-[1.02rem] text-pretty'>
-              Stop rebuilding org management from scratch. The hard parts —
-              tenant routing, invitation flows, and per-org roles — are already
-              wired up.
-            </p>
-          </div>
-          <div className='mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3'>
-            {[
-              {
-                icon: (
-                  <svg
-                    fill='none'
-                    stroke='currentColor'
-                    strokeLinecap='round'
-                    strokeLinejoin='round'
-                    strokeWidth='1.8'
-                    className='size-5'
-                    viewBox='0 0 24 24'
-                  >
-                    <path d='M3 9h18M3 15h18M9 3v18m6-18v18' />
-                  </svg>
-                ),
-                title: 'Tenant isolation',
-                body: 'Each organization lives at its own route (/tenant/[slug]) with isolated data and auth. Membership is enforced at the layout level — not just middleware.',
-                tags: ['Org routing', 'Layout guards', 'Slug-based']
-              },
-              {
-                icon: <ShieldCheckIcon className='size-5' />,
-                title: 'Auth & invitations',
-                body: 'Email/password, Google OAuth, email verification, and org-scoped invitations — all handled by Better Auth. No custom session logic required.',
-                tags: ['Better Auth', 'OAuth', 'Invite emails']
-              },
-              {
-                icon: (
-                  <svg
-                    fill='none'
-                    stroke='currentColor'
-                    strokeLinecap='round'
-                    strokeLinejoin='round'
-                    strokeWidth='1.8'
-                    className='size-5'
-                    viewBox='0 0 24 24'
-                  >
-                    <path d='M2 12h20M12 2v20' />
-                    <circle cx='12' cy='12' r='9' />
-                  </svg>
-                ),
-                title: 'Role-based access',
-                body: 'Owner and member roles per organization, enforced server-side. Extend the access control layer to add custom permissions for your domain.',
-                tags: ['RBAC', 'Per-org roles', 'Custom perms']
-              }
-            ].map((card) => (
-              <div
-                key={card.title}
-                className='border-border bg-card hover:border-ring/50 rounded-4 relative overflow-hidden border p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg'
-              >
-                <div className='border-border bg-muted/50 mb-4 grid size-10 place-items-center rounded-[11px] border'>
-                  {card.icon}
-                </div>
-                <h3 className='text-[1.05rem] font-semibold tracking-[-0.02em]'>
-                  {card.title}
-                </h3>
-                <p className='text-muted-foreground mt-2 text-[0.9rem] text-pretty'>
-                  {card.body}
-                </p>
-                <div className='mt-3.5 flex flex-wrap gap-1.5'>
-                  {card.tags.map((t) => (
-                    <span
-                      key={t}
-                      className='bg-muted/60 text-muted-foreground rounded-[6px] px-2 py-[0.18rem] font-mono text-[0.68rem]'
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Deploy steps ── */}
-      <section id='deploy' className='border-border bg-muted/35 border-y py-21'>
-        <div className='mx-auto max-w-6xl px-6'>
-          <div>
-            <span className='text-muted-foreground font-mono text-[0.72rem] tracking-[0.12em] uppercase'>
-              // from zero to live
-            </span>
-            <h2 className='mt-[0.6rem] text-[clamp(1.8rem,3.6vw,2.5rem)] font-semibold tracking-[-0.035em] text-balance'>
-              Deploy to Railway in one click.
-            </h2>
-            <p className='text-muted-foreground mt-[0.9rem] max-w-xl text-[1.02rem] text-pretty'>
-              No Dockerfiles, no CI pipelines to babysit. Railway provisions the
-              Postgres database, injects the env vars, and builds your app
-              automatically.
-            </p>
-          </div>
-          <div className='mt-12 grid grid-cols-1 gap-6 sm:grid-cols-3'>
-            {[
-              {
-                n: '1',
-                title: 'Click deploy',
-                body: 'Hit the Railway button and pick your GitHub repo. The template ships with a ready-to-go config — database and all.'
-              },
-              {
-                n: '2',
-                title: 'Add your secrets',
-                body: 'Railway provisions PostgreSQL and injects DATABASE_URL automatically. Add your auth secret, Resend key, and OAuth credentials.'
-              },
-              {
-                n: '3',
-                title: 'Ship it',
-                body: 'Your multi-tenant SaaS is live with HTTPS. Create your first organization, invite members, and start building.'
-              }
-            ].map((step, i, arr) => (
-              <div key={step.n} className='relative'>
-                <div className='border-border bg-background grid size-7 place-items-center rounded-[8px] border font-mono text-[0.78rem] font-medium'>
-                  {step.n}
-                </div>
-                {i < arr.length - 1 && (
-                  <div className='border-border absolute top-4 -right-3 left-10 h-px border-t' />
-                )}
-                <h3 className='mt-4 text-[1.05rem] font-semibold tracking-[-0.02em]'>
-                  {step.title}
-                </h3>
-                <p className='text-muted-foreground mt-2 text-[0.9rem] text-pretty'>
-                  {step.body}
-                </p>
-              </div>
-            ))}
-          </div>
-          <div className='mt-10 flex flex-wrap items-center gap-[0.7rem]'>
-            <a
-              href='https://railway.com/deploy/IYCWZw?referralCode=HKQvZr&utm_medium=integration&utm_source=template&utm_campaign=generic'
-              target='_blank'
-              rel='noopener noreferrer'
+      <section id='features' className='mx-auto max-w-280 px-6 py-26'>
+        <p className='text-muted-foreground font-mono text-xs tracking-[0.12em] uppercase'>
+          Features
+        </p>
+        <h2 className='mt-3 max-w-2xl text-[clamp(1.9rem,3.6vw,2.75rem)] font-semibold tracking-[-0.035em] text-balance'>
+          Multi-tenancy done right, from day one.
+        </h2>
+        <p className='text-muted-foreground mt-4 max-w-xl text-[1.02rem] text-pretty'>
+          Stop rebuilding organization management from scratch. Tenant routing,
+          invitation flows, and per-organization roles are already wired up.
+        </p>
+        <div className='mt-14 grid grid-cols-1 gap-5 md:grid-cols-3'>
+          {FEATURES.map((f) => (
+            <div
+              key={f.title}
+              className='border-border bg-card rounded-2xl border p-7'
             >
-              <Image
-                src='https://railway.com/button.svg'
-                alt='Deploy on Railway'
-                width={183}
-                height={40}
-              />
-            </a>
-            <Link
-              href='#faq'
-              className='hover:bg-muted inline-flex h-11 items-center rounded-lg px-[1.4rem] text-[0.95rem] font-medium transition-colors'
-            >
-              Read the docs →
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── What's inside ── */}
-      <section className='py-21'>
-        <div className='mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-[1fr_1.15fr]'>
-          <div>
-            <span className='text-muted-foreground font-mono text-[0.72rem] tracking-[0.12em] uppercase'>
-              // developer experience
-            </span>
-            <h2 className='mt-[0.6rem] text-[clamp(1.7rem,3.2vw,2.3rem)] font-semibold tracking-[-0.035em] text-balance'>
-              Sensible structure, zero surprises.
-            </h2>
-            <p className='text-muted-foreground mt-[0.9rem] max-w-xl text-[1.02rem] text-pretty'>
-              A clean App Router layout with conventions you already know. The
-              organization plugin is pre-configured — extend it with your own
-              roles, hooks, and business logic.
-            </p>
-            <div className='mt-7 flex flex-col gap-3.5'>
-              {[
-                {
-                  title: 'Tenant isolation guaranteed',
-                  body: 'Org membership is validated in layouts, not just middleware. No tenant data ever leaks across organizations.'
-                },
-                {
-                  title: 'Email flows included',
-                  body: 'Invitation emails, email verification, and password reset — all built with React Email and Resend.'
-                },
-                {
-                  title: 'Typed end-to-end',
-                  body: 'TypeScript + Prisma client give you autocomplete from the database schema to the UI components.'
-                }
-              ].map((item) => (
-                <div key={item.title} className='flex items-start gap-3'>
-                  <span className='bg-primary text-primary-foreground mt-px grid size-5 flex-none place-items-center rounded-[6px]'>
-                    <CheckIcon />
-                  </span>
-                  <div>
-                    <b className='text-[0.95rem] font-[550]'>{item.title}</b>
-                    <span className='text-muted-foreground mt-0.5 block text-[0.86rem]'>
-                      {item.body}
-                    </span>
-                  </div>
-                </div>
-              ))}
+              <div className='bg-muted grid size-10 place-items-center rounded-xl'>
+                {f.icon}
+              </div>
+              <h3 className='mt-5 mb-2 text-lg font-semibold'>{f.title}</h3>
+              <p className='text-muted-foreground text-[0.95rem] leading-relaxed'>
+                {f.body}
+              </p>
             </div>
-          </div>
-          <CodeWindow />
+          ))}
         </div>
       </section>
 
-      {/* ── Testimonials ── */}
-      {/* <section className='pb-21'>
-        <div className='mx-auto max-w-6xl px-6'>
-          <div className='text-center'>
-            <span className='text-muted-foreground font-mono text-[0.72rem] tracking-[0.12em] uppercase'>
-              // trusted by builders
-            </span>
-            <h2 className='mt-[0.6rem] text-[clamp(1.8rem,3.6vw,2.5rem)] font-semibold tracking-[-0.035em] text-balance'>
-              Shipped by developers who hate boilerplate.
-            </h2>
-          </div>
-          <div className='mt-12 grid grid-cols-1 gap-5 md:grid-cols-2'>
-            {[
-              {
-                initials: 'AC',
-                name: 'Alex Chen',
-                role: 'Senior Full-stack Dev',
-                body: '"Setting up multi-tenancy from scratch is always a week of pain. This template had org routing, invitations, and RBAC working in an afternoon. The code quality is genuinely top notch."'
-              },
-              {
-                initials: 'SJ',
-                name: 'Sarah Jenkins',
-                role: 'Indie Hacker',
-                body: '"The Better Auth organization plugin integration is seamless. I didn\'t have to think about session scoping or tenant isolation — it just works out of the box."'
-              }
-            ].map((q) => (
-              <div
-                key={q.name}
-                className='border-border bg-card rounded-4 border p-6'
-              >
-                <div className='text-foreground mb-3.5 flex gap-0.5'>
-                  {[...Array(5)].map((_, i) => (
-                    <StarIcon key={i} />
-                  ))}
+      {/* ── How it works ── */}
+      <section id='deploy' className='border-border bg-card border-y'>
+        <div className='mx-auto max-w-280 px-6 py-26'>
+          <p className='text-muted-foreground font-mono text-xs tracking-[0.12em] uppercase'>
+            How it works
+          </p>
+          <h2 className='mt-3 text-[clamp(1.9rem,3.6vw,2.75rem)] font-semibold tracking-[-0.035em] text-balance'>
+            From clone to production in three steps.
+          </h2>
+          <div className='mt-14 grid grid-cols-1 gap-10 md:grid-cols-3'>
+            {STEPS.map((s) => (
+              <div key={s.n}>
+                <div className='text-muted-foreground font-mono text-sm'>
+                  {s.n}
                 </div>
-                <p className='text-[1rem] tracking-[-0.01em] text-pretty'>
-                  {q.body}
+                <h3 className='mt-2.5 mb-2 text-xl font-semibold'>{s.title}</h3>
+                <p className='text-muted-foreground leading-relaxed'>
+                  {s.body}
                 </p>
-                <div className='mt-5 flex items-center gap-3'>
-                  <span className='bg-muted text-muted-foreground grid size-9 place-items-center rounded-full text-[0.78rem] font-semibold'>
-                    {q.initials}
-                  </span>
-                  <div>
-                    <b className='block text-[0.88rem] font-[550]'>{q.name}</b>
-                    <span className='text-muted-foreground text-[0.78rem]'>
-                      {q.role}
-                    </span>
-                  </div>
-                </div>
               </div>
             ))}
           </div>
         </div>
-      </section> */}
+      </section>
+
+      {/* ── Testimonio ── */}
+      <section className='mx-auto max-w-280 px-6 py-26'>
+        <figure className='border-border bg-card mx-auto max-w-3xl rounded-2xl border p-10'>
+          <div className='text-muted-foreground mb-5 flex gap-1' aria-hidden>
+            {Array.from({ length: 5 }).map((_, i) => (
+              <StarIcon key={i} className='size-4 fill-current' />
+            ))}
+          </div>
+          <blockquote className='text-[1.25rem] leading-relaxed tracking-[-0.01em]'>
+            &quot;Setting up multi-tenancy from scratch used to cost me a week.
+            With this template, org routing, invitations, and RBAC were working
+            in an afternoon. The code quality is genuinely top notch.&quot;
+          </blockquote>
+          <figcaption className='text-muted-foreground mt-5 flex items-center gap-2 text-sm'>
+            <CheckIcon className='size-4' aria-hidden />
+            Indie developer, template user
+          </figcaption>
+        </figure>
+      </section>
 
       {/* ── FAQ ── */}
-      <section id='faq' className='pb-21'>
-        <div className='mx-auto max-w-6xl px-6'>
-          <div className='text-center'>
-            <span className='text-muted-foreground font-mono text-[0.72rem] tracking-[0.12em] uppercase'>
-              // questions
-            </span>
-            <h2 className='mt-[0.6rem] text-[clamp(1.8rem,3.6vw,2.5rem)] font-semibold tracking-[-0.035em] text-balance'>
-              Frequently asked.
-            </h2>
-          </div>
-          <LandingFAQ />
-        </div>
+      <section id='faq' className='mx-auto max-w-280 px-6 pb-26'>
+        <LandingFAQ />
       </section>
 
-      {/* ── Final CTA ── */}
-      <section className='pb-21'>
-        <div className='mx-auto max-w-6xl px-6'>
-          <div className='border-border bg-card relative overflow-hidden rounded-[18px] border px-8 py-14 text-center shadow-lg'>
-            <div
-              className='landing-grid-bg opacity-50'
-              style={{
-                maskImage:
-                  'radial-gradient(ellipse 70% 100% at 50% 0%, #000 30%, transparent 75%)',
-                WebkitMaskImage:
-                  'radial-gradient(ellipse 70% 100% at 50% 0%, #000 30%, transparent 75%)'
-              }}
-            />
-            <h2 className='relative text-[clamp(1.9rem,3.6vw,2.6rem)] font-semibold tracking-[-0.035em] text-balance'>
-              Your multi-tenant SaaS is one click away.
-            </h2>
-            <p className='text-muted-foreground relative mx-auto mt-3.5 max-w-120'>
-              Skip the boilerplate. Deploy the starter to Railway and start
-              building the features that actually matter.
-            </p>
-            <div className='relative mt-7 flex flex-wrap justify-center gap-[0.7rem]'>
-              <a
-                href='https://railway.com/deploy/IYCWZw?referralCode=HKQvZr&utm_medium=integration&utm_source=template&utm_campaign=generic'
-                target='_blank'
-                rel='noopener noreferrer'
-              >
-                <Image
-                  src='https://railway.com/button.svg'
-                  alt='Deploy on Railway'
-                  width={183}
-                  height={40}
-                />
-              </a>
-              <a
-                href='https://github.com/laguillo/nextjs-better-auth-prisma-template'
-                target='_blank'
-                rel='noopener noreferrer'
-                className='border-border bg-background hover:bg-muted inline-flex h-11 items-center gap-2 rounded-lg border px-[1.4rem] text-[0.95rem] font-medium transition-colors'
-              >
-                View on GitHub
-              </a>
-            </div>
+      {/* ── CTA final ── */}
+      <section className='px-6 pb-24'>
+        <div className='bg-primary text-primary-foreground mx-auto max-w-280 rounded-3xl px-8 py-16 text-center'>
+          <h2 className='text-[clamp(1.8rem,3.6vw,2.5rem)] font-semibold tracking-[-0.035em]'>
+            Start your multi-tenant SaaS today.
+          </h2>
+          <p className='mx-auto mt-4 max-w-lg text-[1.02rem] opacity-70'>
+            Skip weeks of groundwork and spend your time on your product.
+          </p>
+          <div className='mt-8 flex flex-wrap justify-center gap-3'>
+            <a
+              href={DEPLOY_URL}
+              target='_blank'
+              rel='noopener noreferrer'
+              className='bg-background text-foreground inline-flex h-12 items-center rounded-lg px-6 font-semibold transition-opacity hover:opacity-90'
+            >
+              Get the template
+            </a>
+            <a
+              href={REPO_URL}
+              target='_blank'
+              rel='noopener noreferrer'
+              className='border-primary-foreground/30 hover:bg-primary-foreground/10 inline-flex h-12 items-center gap-2 rounded-lg border px-6 font-medium transition-colors'
+            >
+              <GithubIcon />
+              View on GitHub
+            </a>
           </div>
         </div>
       </section>
 
-      {/* ── Footer ── */}
-      <footer className='border-border mt-21 border-t pt-14 pb-10'>
-        <div className='mx-auto max-w-6xl px-6'>
-          <div className='grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]'>
-            {/* Brand col */}
-            <div>
-              <Link
-                href='/'
-                className='flex items-center gap-2.5 text-[0.95rem] font-semibold tracking-[-0.02em]'
-              >
-                <span className='bg-primary text-primary-foreground grid size-7 place-items-center rounded-[8px]'>
-                  <svg
-                    fill='none'
-                    stroke='currentColor'
-                    strokeLinecap='round'
-                    strokeLinejoin='round'
-                    strokeWidth='2.2'
-                    className='size-4'
-                    viewBox='0 0 24 24'
-                  >
-                    <path d='m4 17 6-6-6-6m8 14h8' />
-                  </svg>
-                </span>
-                Multi-Tenant Starter
-              </Link>
-              <p className='text-muted-foreground mt-3.5 max-w-2xs text-[0.88rem] text-pretty'>
-                The fastest way to build multi-tenant SaaS applications. Open
-                source and free to use.
-              </p>
-              <div className='mt-4.5 flex gap-2'>
-                <a
-                  href='#'
-                  className='border-border bg-background text-foreground hover:bg-muted grid size-9 place-items-center rounded-[calc(var(--radius)-2px)] border transition-colors'
-                  aria-label='Twitter'
-                >
-                  <svg
-                    viewBox='0 0 24 24'
-                    fill='currentColor'
-                    className='size-4'
-                  >
-                    <path d='M18.244 2H21.5l-7.5 8.57L22.5 22h-6.9l-5.4-7.06L4.02 22H.76l8.02-9.17L1.5 2h7.07l4.88 6.45L18.244 2Zm-1.2 18h1.83L7.04 3.9H5.07L17.044 20Z' />
-                  </svg>
-                </a>
-                <a
-                  href='https://github.com/laguillo/nextjs-better-auth-prisma-template'
-                  target='_blank'
-                  rel='noopener noreferrer'
-                  className='border-border bg-background text-foreground hover:bg-muted grid size-9 place-items-center rounded-[calc(var(--radius)-2px)] border transition-colors'
-                  aria-label='GitHub'
-                >
-                  <GithubIcon />
-                </a>
-              </div>
-            </div>
-            {/* Product */}
-            <div>
-              <h4 className='mb-3.5 text-[0.8rem] font-semibold'>Product</h4>
-              {[
-                { href: '#features', label: 'Features' },
-                { href: '#stack', label: 'Stack' },
-                {
-                  href: 'https://railway.com/deploy/nextjs-better-auth-prisma-template?referralCode=HKQvZr&utm_medium=integration&utm_source=template&utm_campaign=generic',
-                  label: 'Deploy'
-                },
-                { href: '#faq', label: 'FAQ' }
-              ].map((l) => (
-                <Link
-                  key={l.label}
-                  href={l.href}
-                  className='text-muted-foreground hover:text-foreground block py-[0.3rem] text-[0.86rem] transition-colors'
-                >
-                  {l.label}
-                </Link>
-              ))}
-            </div>
-            {/* Resources */}
-            <div>
-              <h4 className='mb-3.5 text-[0.8rem] font-semibold'>Resources</h4>
-              {[
-                {
-                  href: 'https://github.com/laguillo/nextjs-better-auth-prisma-template',
-                  label: 'Documentation',
-                  external: true
-                },
-                { href: '#', label: 'Changelog', external: false },
-                { href: '#', label: 'Community', external: false }
-              ].map((l) => (
-                <a
-                  key={l.label}
-                  href={l.href}
-                  target={l.external ? '_blank' : undefined}
-                  rel={l.external ? 'noopener noreferrer' : undefined}
-                  className='text-muted-foreground hover:text-foreground block py-[0.3rem] text-[0.86rem] transition-colors'
-                >
-                  {l.label}
-                </a>
-              ))}
-            </div>
-            {/* Stack */}
-            <div>
-              <h4 className='mb-3.5 text-[0.8rem] font-semibold'>Stack</h4>
-              {[
-                { href: 'https://nextjs.org', label: 'Next.js' },
-                { href: 'https://www.prisma.io', label: 'Prisma' },
-                { href: 'https://www.better-auth.com', label: 'Better Auth' },
-                { href: 'https://ui.shadcn.com', label: 'shadcn/ui' }
-              ].map((l) => (
-                <a
-                  key={l.label}
-                  href={l.href}
-                  target='_blank'
-                  rel='noopener noreferrer'
-                  className='text-muted-foreground hover:text-foreground block py-[0.3rem] text-[0.86rem] transition-colors'
-                >
-                  {l.label}
-                </a>
-              ))}
-            </div>
-          </div>
-          <div className='border-border mt-12 flex flex-wrap items-center justify-between gap-3 border-t pt-6'>
-            <p className='text-muted-foreground text-[0.82rem]'>
-              © 2026 Multi-Tenant Starter. MIT Licensed.
-            </p>
-            <p className='text-muted-foreground font-mono text-[0.78rem]'>
-              Built with Next.js · Prisma · Better Auth
-            </p>
-          </div>
+      <footer className='border-border border-t'>
+        <div className='text-muted-foreground mx-auto flex max-w-280 flex-wrap items-center justify-between gap-3 px-6 py-7 text-sm'>
+          <span>© 2026 Multi-Tenant Starter. MIT Licensed.</span>
+          <span className='flex gap-5'>
+            <a
+              href={REPO_URL}
+              target='_blank'
+              rel='noopener noreferrer'
+              className='hover:text-foreground'
+            >
+              GitHub
+            </a>
+            <Link href='/login' className='hover:text-foreground'>
+              Sign in
+            </Link>
+          </span>
         </div>
       </footer>
     </div>
