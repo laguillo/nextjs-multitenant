@@ -1,4 +1,5 @@
 import prisma from '@/lib/prisma';
+import { requireTenantMember } from '@/lib/tenant';
 import { Badge } from '@/components/ui/badge';
 import {
   Card,
@@ -14,9 +15,10 @@ export default async function TenantMembersPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const { org } = await requireTenantMember(slug);
 
   const members = await prisma.member.findMany({
-    where: { organization: { slug } },
+    where: { organizationId: org.id },
     include: { user: { select: { name: true, email: true } } },
     orderBy: { createdAt: 'asc' }
   });
