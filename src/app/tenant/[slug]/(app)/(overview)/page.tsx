@@ -1,5 +1,5 @@
-import { isAuthenticated } from '@/server/users';
 import prisma from '@/lib/prisma';
+import { requireTenantMember } from '@/lib/tenant';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Users, ShieldCheck } from 'lucide-react';
@@ -8,21 +8,13 @@ export default async function TenantOverviewPage({
   params
 }: PageProps<'/tenant/[slug]'>) {
   const { slug } = await params;
-  const session = await isAuthenticated();
-  const user = session!.user;
+  const { org, session, member } = await requireTenantMember(slug);
+  const user = session.user;
 
-  const [org, memberCount, currentMember, recentMembers] = await Promise.all([
-    prisma.organization.findUnique({
-      where: { slug },
-      select: { name: true }
-    }),
-    prisma.member.count({ where: { organization: { slug } } }),
-    prisma.member.findFirst({
-      where: { organization: { slug }, userId: user.id },
-      select: { role: true }
-    }),
+  const [memberCount, recentMembers] = await Promise.all([
+    prisma.member.count({ where: { organizationId: org.id } }),
     prisma.member.findMany({
-      where: { organization: { slug } },
+      where: { organizationId: org.id },
       include: { user: { select: { name: true, email: true } } },
       orderBy: { createdAt: 'desc' },
       take: 6
@@ -35,7 +27,7 @@ export default async function TenantOverviewPage({
         <h1 className='text-3xl font-bold tracking-tight'>
           Welcome, {user.name}!
         </h1>
-        <p className='text-muted-foreground mt-1'>{org?.name}</p>
+        <p className='text-muted-foreground mt-1'>{org.name}</p>
       </div>
 
       {/* Stats */}
@@ -58,9 +50,7 @@ export default async function TenantOverviewPage({
             <ShieldCheck className='text-muted-foreground size-4' />
           </CardHeader>
           <CardContent>
-            <p className='text-2xl font-bold capitalize'>
-              {currentMember?.role ?? '—'}
-            </p>
+            <p className='text-2xl font-bold capitalize'>{member.role}</p>
             <p className='text-muted-foreground text-xs'>
               Your role in this organization
             </p>
