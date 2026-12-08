@@ -60,7 +60,7 @@ Plugins in use: `organization` (tenants), `admin`, `lastLoginMethod`, `nextCooki
 Real membership/role validation still happens in the layouts:
 - `/(protected)/dashboard/layout.tsx` — calls `isAuthenticated()`, redirects to `/login` if none
 - `/(protected)/admin/layout.tsx` — calls `isAuthenticated()`; redirects to `/login` if no session, calls `unauthorized()` if session exists but role isn't admin
-- `/tenant/[slug]/(app)/layout.tsx` — validates org exists in DB, then session, then checks the `member` table for org membership; reads the `x-tenant` header to pick the correct login redirect path (subdomain vs. path-based access)
+- `/tenant/[slug]/(app)/layout.tsx` and every tenant page — call `requireTenantMember(slug)` from `src/lib/tenant.ts`, which validates the org exists in DB, then the session, then org membership, and returns `{ org, session, member }`. It reads the `x-tenant` header to pick the correct login redirect path (subdomain vs. path-based access) and is memoized per request with React `cache`. Pages must call it themselves: they render in parallel with the layout, so the layout's check does not protect them.
 
 ### Database
 
